@@ -15,6 +15,7 @@ https://github.com/rawgraphs/rawgraphs-charts/blob/master/docs/add-a-new-chart.m
 
 import * as d3 from 'd3'
 import '../d3-styles.js'
+import { drawLinkValues } from '../linkValues'
 
 export function render(
   svgNode,
@@ -45,6 +46,8 @@ export function render(
     chordOpacity,
     showChordGroupLabels,
     showValues,
+    showLinkValues,
+    autoHideLinkValues,
     showHeads,
     headRadius,
   } = visualOptions
@@ -88,6 +91,38 @@ export function render(
 
   if (showChordGroupLabels) {
     drawGroupLabels(svg, chords, names, outerRadius)
+  }
+
+  if (showLinkValues) {
+    drawLinkValues(
+      svg,
+      chords.map(({ source, target }) => ({
+        source,
+        target,
+        value: source.value,
+      })),
+      {
+        mapping,
+        styles,
+        autoHide: autoHideLinkValues,
+        positions: (chord) =>
+          [0.15, 0.1, 0.2, 0.25].map((t) => pointOnChord(chord, t)),
+      }
+    )
+  }
+
+  // The axis of a ribbon is a quadratic curve bent towards the center of the
+  // circle, where all the ribbons cross: the value is placed near the source.
+  function pointOnChord({ source, target }, t) {
+    const [sx, sy] = d3.pointRadial(
+      (source.startAngle + source.endAngle) / 2,
+      innerRadius - chordPaddingSource
+    )
+    const [tx, ty] = d3.pointRadial(
+      (target.startAngle + target.endAngle) / 2,
+      innerRadius - chordPaddingTarget
+    )
+    return [(1 - t) ** 2 * sx + t ** 2 * tx, (1 - t) ** 2 * sy + t ** 2 * ty]
   }
 
   function matrixFromData(data) {

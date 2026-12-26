@@ -30,3 +30,5 @@ export { default as violinplot } from './violinplot'
 export { default as voronoitreemap } from './voronoitreemap'
 export { default as voronoidiagram } from './voronoidiagram'
 export { default as chorddiagram } from './chorddiagram'
+// helper for the charts defined outside of this package
+export { drawLinkValues } from './linkValues'

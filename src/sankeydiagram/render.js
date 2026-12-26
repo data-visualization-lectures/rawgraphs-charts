@@ -1,6 +1,7 @@
 import * as d3 from 'd3'
 import * as d3Sankey from 'd3-sankey-circular'
 import '../d3-styles.js'
+import { drawLinkValues } from '../linkValues'
 
 /*
 Credits:
@@ -33,6 +34,8 @@ export function render(
     iterations,
     //labels
     showValues,
+    showLinkValues,
+    autoHideLinkValues,
     // color scale
     colorScale,
   } = visualOptions
@@ -160,4 +163,35 @@ export function render(
       `translate(0,${-parseFloat(styles.labelSecondary.fontSize) / 2})`
     )
   }
+
+  if (showLinkValues) {
+    drawLinkValues(svg, network.links, {
+      mapping,
+      styles,
+      autoHide: autoHideLinkValues,
+      obstacles: nodesLabels.nodes(),
+      positions: (link) =>
+        [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8].map((t) => pointOnLink(link, t)),
+    })
+  }
+}
+
+// point at t (0: source, 1: target) of the center line of a link
+function pointOnLink(link, t) {
+  if (link.circular) {
+    // circular links run along their horizontal stretch
+    const c = link.circularPathData
+    return [
+      d3.interpolateNumber(c.leftInnerExtent, c.rightInnerExtent)(t),
+      c.verticalFullExtent,
+    ]
+  }
+  // Bézier curve with both control points at half of the horizontal distance
+  const x0 = link.source.x1
+  const x1 = link.target.x0
+  const u = 1 - t
+  return [
+    u ** 3 * x0 + 1.5 * u * t * (x0 + x1) + t ** 3 * x1,
+    u ** 2 * (1 + 2 * t) * link.y0 + t ** 2 * (3 - 2 * t) * link.y1,
+  ]
 }

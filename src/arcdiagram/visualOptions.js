@@ -1,3 +1,5 @@
+import { linkValuesOptions } from '../linkValues'
+
 export const visualOptions = {
   marginTop: {
     type: 'number',
@@ -81,4 +83,6 @@ export const visualOptions = {
     options: ['Name', 'Links count (degree)', 'Size', 'Minimize overlaps'],
     default: 'Minimize overlaps',
   },
+
+  ...linkValuesOptions('labels'),
 }
