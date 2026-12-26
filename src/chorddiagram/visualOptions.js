@@ -1,3 +1,5 @@
+import { linkValuesOptions } from '../linkValues'
+
 export const visualOptions = {
   marginTop: {
     type: 'number',
@@ -137,4 +139,6 @@ export const visualOptions = {
     default: true,
     group: 'labels',
   },
+
+  ...linkValuesOptions('labels'),
 }

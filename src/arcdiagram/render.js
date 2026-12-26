@@ -1,12 +1,20 @@
 import * as d3 from 'd3'
 import * as louvain from 'louvain'
+import { drawLinkValues } from '../linkValues'
 
 /*
 Credits:
 Inspired by https://observablehq.com/@d3/arc-diagram
 */
 
-export function render(svgNode, data, visualOptions, mapping, originalData) {
+export function render(
+  svgNode,
+  data,
+  visualOptions,
+  mapping,
+  originalData,
+  styles
+) {
   const {
     // artboard
     width,
@@ -23,6 +31,9 @@ export function render(svgNode, data, visualOptions, mapping, originalData) {
     orderNodesBy,
     linkOpacity,
     sameSide,
+    //labels
+    showLinkValues,
+    autoHideLinkValues,
   } = visualOptions
 
   const margin = {
@@ -163,6 +174,34 @@ export function render(svgNode, data, visualOptions, mapping, originalData) {
     .attr('font-family', 'Helvetica, Arial, sans-serif')
     .attr('font-size', 12)
     .attr('text-anchor', 'end')
+
+  if (showLinkValues) {
+    drawLinkValues(
+      svg,
+      // a link from a node to itself has no arc
+      graph.links.filter((d) => d.source !== d.target),
+      {
+        mapping,
+        styles,
+        autoHide: autoHideLinkValues,
+        obstacles: nodes.selectAll('circle, text').nodes(),
+        // top of the arc first (bottom, when the arc is drawn below the
+        // nodes), then along the arc
+        positions: ({ source, target }) => {
+          const r = Math.abs(source.x - target.x) / 2
+          const above = sameSide || source.x < target.x
+          return [90, 70, 110, 50, 130].map((degrees) => {
+            const angle = (degrees * Math.PI) / 180
+            return [
+              (source.x + target.x) / 2 +
+                ((source.x - target.x) / 2) * Math.cos(angle),
+              source.y + (above ? -r : r) * Math.sin(angle),
+            ]
+          })
+        },
+      }
+    )
+  }
 }
 
 /*
